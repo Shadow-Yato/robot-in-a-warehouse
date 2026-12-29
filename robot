@@ -155,3 +155,46 @@ bool tryMove(const Map& map, State& state, int dx, int dy) {
     state.robot = {x, y};
     return true;
 }
+bool isSolved(const Map& map, const State& state) {
+    for (const Point& box : state.boxes) {
+        if (map[box.y][box.x] != '.') {
+            return false;
+        }
+    }
+    return true;
+}
+ 
+void draw(const Map& map, const State& state, std::size_t moves) {
+    std::system("cls");
+    for (int y = 0; y < static_cast<int>(map.size()); ++y) {
+        for (int x = 0; x < static_cast<int>(map[y].size()); ++x) {
+            bool target = map[y][x] == '.';
+            char symbol = map[y][x];
+            if (state.robot.x == x && state.robot.y == y) {
+                symbol = target ? '+' : '@';
+            } else if (findBox(state, x, y) != -1) {
+                symbol = target ? '*' : '$';
+            }
+            std::cout << symbol << ' ';
+        }
+        std::cout << '\n';
+    }
+    std::cout << "\nMoves: " << moves << '\n'
+              << "@ robot  $ box  . target  * box on target  + robot on target\n"
+              << "Arrows - move, Z - undo, R - replay, Space - restart, Esc - quit\n";
+}
+ 
+// Возвращает false, если во время повтора нажали Esc
+bool showReplay(const Map& map, const std::vector<State>& history) {
+    for (std::size_t i = 0; i < history.size(); ++i) {
+        draw(map, history[i], i);
+        std::cout << "Replaying: " << i << " / " << history.size() - 1 << '\n';
+        std::this_thread::sleep_for(std::chrono::milliseconds(300));
+        while (_kbhit()) {
+            if (_getch() == 27) {
+                return false;
+            }
+        }
+    }
+    return true;
+}
