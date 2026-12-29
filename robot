@@ -87,3 +87,40 @@ Level loadLevel(const std::string& fileName) {
     }
     return parseLevel(rows);
 }
+Level chooseLevel() {
+    const std::vector<std::string> builtIn = {
+        "###########",
+        "#    #    #",
+        "#  $   .  #",
+        "# @  #    #",
+        "#  $   .  #",
+        "#    #    #",
+        "###########"
+    };
+ 
+    std::cout << "1 - Built-in level\n2 - Load level.txt\n3 - Load another file\n";
+    while (true) {
+        std::cout << "Select level: ";
+        std::string choice;
+        if (!std::getline(std::cin >> std::ws, choice)) {
+            std::exit(1);
+        }
+        try {
+            if (choice == "1") {
+                return parseLevel(builtIn);
+            }
+            if (choice == "2") {
+                return loadLevel("level.txt");
+            }
+            if (choice == "3") {
+                std::cout << "File path: ";
+                std::string fileName;
+                std::getline(std::cin >> std::ws, fileName);
+                return loadLevel(fileName);
+            }
+            std::cout << "Enter 1, 2 or 3\n";
+        } catch (const std::runtime_error& error) {
+            std::cout << error.what() << '\n';
+        }
+    }
+}
