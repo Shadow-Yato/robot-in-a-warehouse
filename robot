@@ -124,3 +124,34 @@ Level chooseLevel() {
         }
     }
 }
+int findBox(const State& state, int x, int y) {
+    for (int i = 0; i < static_cast<int>(state.boxes.size()); ++i) {
+        if (state.boxes[i].x == x && state.boxes[i].y == y) {
+            return i;
+        }
+    }
+    return -1;
+}
+ 
+bool isWall(const Map& map, int x, int y) {
+    return y < 0 || y >= static_cast<int>(map.size())
+        || x < 0 || x >= static_cast<int>(map[0].size()) || map[y][x] == '#';
+}
+ 
+bool tryMove(const Map& map, State& state, int dx, int dy) {
+    int x = state.robot.x + dx;
+    int y = state.robot.y + dy;
+    if (isWall(map, x, y)) {
+        return false;
+    }
+ 
+    int box = findBox(state, x, y);
+    if (box != -1) {
+        if (isWall(map, x + dx, y + dy) || findBox(state, x + dx, y + dy) != -1) {
+            return false;
+        }
+        state.boxes[box] = {x + dx, y + dy};
+    }
+    state.robot = {x, y};
+    return true;
+}
