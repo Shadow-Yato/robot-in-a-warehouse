@@ -68,3 +68,22 @@ Level parseLevel(const std::vector<std::string>& rows) {
     }
     return level;
 }
+Level loadLevel(const std::string& fileName) {
+    std::ifstream file(fileName);
+    if (!file) {
+        throw std::runtime_error("Cannot open file: " + fileName);
+    }
+ 
+    std::vector<std::string> rows;
+    std::string row;
+    while (rows.size() <= MAX_HEIGHT && std::getline(file, row)) {
+        if (!row.empty() && row.back() == '\r') {
+            row.pop_back();
+        }
+        if (rows.empty() && row.compare(0, 3, "\xEF\xBB\xBF") == 0) {
+            row.erase(0, 3);
+        }
+        rows.push_back(row);
+    }
+    return parseLevel(rows);
+}
