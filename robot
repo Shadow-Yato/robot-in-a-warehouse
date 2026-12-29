@@ -198,3 +198,36 @@ bool showReplay(const Map& map, const std::vector<State>& history) {
     }
     return true;
 }
+int main() {
+    const Level level = chooseLevel();
+    std::vector<State> history = {level.start};  // последний элемент - текущее состояние
+    bool running = true;
+ 
+    while (running) {
+        draw(level.map, history.back(), history.size() - 1);
+        bool solved = isSolved(level.map, history.back());
+        if (solved) {
+            std::cout << "Level complete! Z - undo last move\n";
+        }
+ 
+        int key = _getch();
+        if (key == 27) {
+            running = false;
+        } else if (key == ' ') {
+            history.resize(1);
+        } else if ((key == 'z' || key == 'Z') && history.size() > 1) {
+            history.pop_back();
+        } else if ((key == 'r' || key == 'R') && history.size() > 1) {
+            running = showReplay(level.map, history);
+        } else if (key == 0 || key == 224) {
+            int arrow = _getch();
+            int dx = arrow == 77 ? 1 : (arrow == 75 ? -1 : 0);
+            int dy = arrow == 80 ? 1 : (arrow == 72 ? -1 : 0);
+            State next = history.back();
+            if (!solved && (dx != 0 || dy != 0) && tryMove(level.map, next, dx, dy)) {
+                history.push_back(next);
+            }
+        }
+    }
+    return 0;
+}
