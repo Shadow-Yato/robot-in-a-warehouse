@@ -27,3 +27,44 @@ struct Level {
     Map map;
     State start;
 };
+Level parseLevel(const std::vector<std::string>& rows) {
+    if (rows.empty() || rows.size() > MAX_HEIGHT || rows[0].empty()
+        || rows[0].size() > MAX_WIDTH) {
+        throw std::runtime_error("Level must be up to 22 columns and 26 rows");
+    }
+ 
+    Level level;
+    int robots = 0;
+    std::size_t goals = 0;
+    for (int y = 0; y < static_cast<int>(rows.size()); ++y) {
+        if (rows[y].size() != rows[0].size()) {
+            throw std::runtime_error("Level must be a rectangle");
+        }
+        std::string mapRow;
+        for (int x = 0; x < static_cast<int>(rows[y].size()); ++x) {
+            char symbol = rows[y][x];
+            if (std::string("#@$.*+ ").find(symbol) == std::string::npos) {
+                throw std::runtime_error("Unknown symbol in level");
+            }
+            if (symbol == '@' || symbol == '+') {
+                level.start.robot = {x, y};
+                ++robots;
+            }
+            if (symbol == '$' || symbol == '*') {
+                level.start.boxes.push_back({x, y});
+            }
+            if (symbol == '.' || symbol == '+' || symbol == '*') {
+                mapRow += '.';
+                ++goals;
+            } else {
+                mapRow += symbol == '#' ? '#' : ' ';
+            }
+        }
+        level.map.push_back(mapRow);
+    }
+ 
+    if (robots != 1 || level.start.boxes.empty() || level.start.boxes.size() != goals) {
+        throw std::runtime_error("Need one robot and equal boxes and targets");
+    }
+    return level;
+}
